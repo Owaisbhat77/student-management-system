@@ -1,22 +1,7 @@
-"""
-Student Management System - Kaggle Dataset Version
----------------------------------------------------
-Dataset: "Students Performance in Exams" (Kaggle)
-         https://www.kaggle.com/datasets/spscientist/students-performance-in-exams
-         1,000 students, 8 columns
-         Columns: gender, race/ethnicity, parental level of education,
-                  lunch, test preparation course,
-                  math score, reading score, writing score
-
-Run:  python main.py
-Only uses Python's built-in csv module - no extra libraries needed.
-"""
-
 import csv
 import os
 
 _BASE = os.path.dirname(__file__)
-# Works both ways: CSV in a data/ folder (local) or next to main.py (GitHub ZIP download)
 DATA_FILE = os.path.join(_BASE, "data", "StudentsPerformance.csv")
 if not os.path.exists(DATA_FILE):
     DATA_FILE = os.path.join(_BASE, "StudentsPerformance.csv")
@@ -188,6 +173,42 @@ def statistics(students):
         print(f"Average (test prep {prep}): {sum(average(s) for s in rows) / len(rows):.2f}  ({len(rows)} students)")
 
 
+def predict_math_score():
+    import pandas as pd
+    from sklearn.linear_model import LinearRegression
+    from sklearn.model_selection import train_test_split
+    from sklearn.preprocessing import OneHotEncoder
+    from sklearn.compose import ColumnTransformer
+    from sklearn.pipeline import Pipeline
+    from sklearn.metrics import mean_absolute_error, r2_score
+
+    df = pd.read_csv(DATA_FILE)
+    cat = ["gender", "race/ethnicity", "parental level of education", "lunch", "test preparation course"]
+    features = cat + ["reading score", "writing score"]
+    x_train, x_test, y_train, y_test = train_test_split(df[features], df["math score"], test_size=0.2, random_state=42)
+    pre = ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), cat)], remainder="passthrough")
+    model = Pipeline([("pre", pre), ("lr", LinearRegression())])
+    model.fit(x_train, y_train)
+    pred = model.predict(x_test)
+    print("\n--- ML Model: Linear Regression ---")
+    print(f"Model R2 score: {r2_score(y_test, pred):.3f}")
+    print(f"Average error: {mean_absolute_error(y_test, pred):.2f} marks")
+    print("\nEnter student details to predict math score:")
+    data = pd.DataFrame([{
+        "gender": input("Gender (male/female): ").strip().lower(),
+        "race/ethnicity": input("Group (group A/B/C/D/E): ").strip(),
+        "parental level of education": input("Parental level of education: ").strip(),
+        "lunch": input("Lunch (standard / free/reduced): ").strip(),
+        "test preparation course": input("Test preparation course (completed/none): ").strip().lower(),
+        "reading score": int(input("Reading score (0-100): ")),
+        "writing score": int(input("Writing score (0-100): ")),
+    }])
+    math_pred = max(0, min(100, round(float(model.predict(data)[0]), 1)))
+    avg = (math_pred + data["reading score"][0] + data["writing score"][0]) / 3
+    print(f"Predicted Math Score: {math_pred}")
+    print(f"Predicted Average: {avg:.1f} | Grade: {grade(avg)} | {'Pass' if avg >= 40 else 'Fail'}")
+
+
 def show_menu():
     print("\n===== Student Management System (Kaggle Dataset) =====")
     print("1. View Students")
@@ -195,7 +216,8 @@ def show_menu():
     print("3. Add Student")
     print("4. Delete Student")
     print("5. Dataset Statistics (averages, topper, pass/fail)")
-    print("6. Exit")
+    print("6. Predict Math Score (ML Model)")
+    print("7. Exit")
 
 
 def main():
@@ -203,7 +225,7 @@ def main():
     print(f"Loaded {len(students)} students from the Kaggle dataset.")
     while True:
         show_menu()
-        choice = input("Enter your choice (1-6): ").strip()
+        choice = input("Enter your choice (1-7): ").strip()
         if choice == "1":
             view_students(students)
         elif choice == "2":
@@ -215,10 +237,12 @@ def main():
         elif choice == "5":
             statistics(students)
         elif choice == "6":
+            predict_math_score()
+        elif choice == "7":
             print("Thank you! Goodbye.")
             break
         else:
-            print("Invalid choice. Please enter 1-6.")
+            print("Invalid choice. Please enter 1-7.")
 
 
 if __name__ == "__main__":

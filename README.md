@@ -1,6 +1,31 @@
-# Student Management System — Kaggle Dataset Version
+# Student Management System — Kaggle Dataset + ML + Website
 
-A Python CLI project that manages and analyses **1,000 real student records** from a Kaggle dataset, instead of empty / hand-typed data.
+A Python project that manages and analyses **1,000 real student records** from a Kaggle dataset, with a **machine learning model** and a **local website** to use it.
+
+## How to Run the Website
+```bash
+pip install -r requirements.txt
+python app.py
+```
+Then open this in your browser:
+```
+http://127.0.0.1:5000
+```
+The website runs only on your own computer (local website).
+
+## Website Pages
+- **Dashboard** — total students, average math / reading / writing scores, pass percentage, topper, test preparation effect, ML model accuracy
+- **Students** — full student table with search by ID, gender or parent education
+- **Add Student** — a form to enter a new student's details on the website, saved to the dataset CSV
+- **ML Prediction** — a form to enter a student's details and get the predicted math score from the ML model
+
+## ML Model
+- Model: **Linear Regression** (scikit-learn)
+- Task: predict a student's **math score**
+- Input features: gender, race/ethnicity, parental level of education, lunch, test preparation course, reading score, writing score
+- Train / test split: 80% / 20%
+- **Accuracy: R2 = 0.88, average error (MAE) = 4.21 marks**
+- The same prediction is also available in the CLI: `python main.py` → option 6
 
 ## Dataset Used
 **Students Performance in Exams** — Kaggle
@@ -8,27 +33,16 @@ https://www.kaggle.com/datasets/spscientist/students-performance-in-exams
 
 - 1,000 students, 8 columns
 - Columns: `gender`, `race/ethnicity`, `parental level of education`, `lunch`, `test preparation course`, `math score`, `reading score`, `writing score`
-- File included in this repo: `data/StudentsPerformance.csv`
+- File included in this repo: `StudentsPerformance.csv`
 
-## Features
-- View students (first N or all 1,000)
-- Search a student by ID (1–1000)
-- Add a new student (saved back to the CSV)
-- Delete a student (with confirmation, saved back to the CSV)
-- Auto average, grade (A+ to F) and Pass/Fail for every student
-- Dataset statistics:
-  - Average math / reading / writing scores
-  - Class topper
-  - Pass / fail count and percentage
-  - Average score by gender
-  - Average score by test preparation course (completed vs none)
-
-## How to Run
-```bash
-cd student-management-system-kaggle
-python main.py
+## Project Files
 ```
-No external libraries needed — only Python 3.10+ and the built-in `csv` module.
+app.py                  Local website (Flask)
+main.py                 CLI version with ML prediction (option 6)
+StudentsPerformance.csv Kaggle dataset (1,000 students)
+requirements.txt        flask, pandas, scikit-learn
+README.md
+```
 
 ## Course Details
 - Course Code: CAP460 — Fundamentals of Python
@@ -37,8 +51,8 @@ No external libraries needed — only Python 3.10+ and the built-in `csv` module
 - Institution: Lovely Professional University (LPU)
 
 ## Concepts Used
-- File handling with CSV (`csv.DictReader` / `DictWriter`)
-- Functions and modular code
-- Dictionaries and list comprehensions
-- Basic data analysis (averages, grouping, max, percentages)
-- Input validation and error handling
+- Flask website with forms (GET / POST)
+- File handling with CSV, pandas DataFrames
+- Machine learning: train/test split, one-hot encoding, Linear Regression, R2 and MAE evaluation
+- Functions, dictionaries, list comprehensions
+- Basic data analysis (averages, grouping, topper, pass/fail)
